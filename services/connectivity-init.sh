@@ -28,7 +28,7 @@ get_hostname() {
 TS_HOSTNAME=$(get_hostname)
 
 # tag:lerncloud Network
-TS_AUTHKEY_ENC_B64='IiQQQFrMscoBLu9zs4Uxnq56CG1G9pc+YhnAZChUZQhyqa1mXTJLwbIyaADAFr1HbMKmSdw6bV0jf3Odv39GdrAkB3NlN52qD9tr/XKcR3eFVg3KhSg5ccpPxAKS+bfV9UlK6MRbZSljj/8g/BMHeLgxobFKVn40E9Cgv1hsNGzqbImUwx5L44hxzcwSvkpARv3zUhpn7OYUDO50NqJEYjoEli8QZstIr0ZwJqCqveevjSEoTQPjjgELdfjMZL//vUZv+5Y2DkDiz9CoLLzBaL1M8y21Dk98uYo0tcj4tLadlh1yP2QohVXtq8KE5OV7NTeiZkusPTC0Pj7JwDLEjg=='
+TS_AUTHKEY_ENC_B64='DsAgxUksI0En3QEJ/GBAJcP6leroC7s2UIp8bKsaz35fLSJnSDG/ruxwLtRNIYWxVC0mr4xNmutnBYt5Zwh63E52KoY61pldELakU3xduwfSOfff7qldU5m73iK4npcL2AAFWq6OJM2XoeVTz2fpEHENZngBWfaDuS54z4h/swXrD+XQOs9yUOdU+ugEHxursIYD/aZgSTz7DSBhkIFGANRJc37StuK9KWNoXhCVcqAsY50iuZLGDKCNE820auCFW4Za7LXjAZj1urjc2E3L2S/BzSTGWxs3iUbEkuQlZ8idNqhOiUac1k9cExD7+t39sn6FjIme1NNBNVaciyVx/w=='
 SSH_KEY="${SSH_KEY:-$HOME/.ssh/id_rsa}"
 
 [ -r "$SSH_KEY" ] || { echo "Fehler: SSH-Key nicht lesbar: $SSH_KEY" >&2; exit 0; }
