@@ -40,7 +40,7 @@ apt-get install -y \
   dbus-x11 \
   lightdm \
   lightdm-gtk-greeter \
-  okular || echo "⚠️ [WARN] Paketinstallation teilweise fehlgeschlagen"
+  mupdf || echo "⚠️ [WARN] Paketinstallation teilweise fehlgeschlagen"
   
 wget -O /tmp/google-chrome-stable_current_amd64.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
 apt install /tmp/google-chrome-stable_current_amd64.deb  
