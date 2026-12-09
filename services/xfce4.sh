@@ -207,6 +207,7 @@ echo "✅ [OK] Keyboard layout CH applied safely"
 # ------------------------------------------------------------
 
 if [ -n "${XFCE_USER:-}" ]; then
+    echo "- 📦 [INFO] Installing User ${XFCE_USER:-}"
     useradd \
         --non-unique \
         --uid "$(id -u ubuntu)" \
@@ -218,6 +219,25 @@ if [ -n "${XFCE_USER:-}" ]; then
 
     echo "${XFCE_USER}:${XFCE_USER}" | chpasswd
 fi
+
+# ------------------------------------------------------------
+# Zoom Workplace installieren
+# ------------------------------------------------------------
+
+echo "- 📦 [INFO] Installing Zoom Workplace"
+
+ZOOM_DEB=$(mktemp --suffix=.deb)
+
+if wget -q -O "${ZOOM_DEB}" https://zoom.us/client/latest/zoom_amd64.deb; then
+
+    apt-get install -y "${ZOOM_DEB}" \
+        && echo "✅ [OK] Zoom Workplace installed" \
+        || echo "⚠️ [WARN] Zoom installation failed"
+else
+    echo "⚠️ [WARN] Zoom download failed"
+fi
+
+rm -f "${ZOOM_DEB}"
 
 # ------------------------------------------------------------
 # GUI-Autostart 
