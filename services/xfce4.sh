@@ -16,7 +16,7 @@
 set +e  # Fehler ignorieren
 
 USERNAME="${1:-ubuntu}"
-HOME_DIR=$(eval echo "~$USERNAME")
+HOME_DIR="/home/${USERNAME}"
 DEFAULT_TARGET="${DEFAULT_TARGET:-multi-user}"
 
 echo "🚀 [INFO] Installing Linux UI (XFCE + XRDP) for user: ${USERNAME}"
