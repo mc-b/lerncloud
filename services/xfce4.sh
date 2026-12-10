@@ -27,6 +27,7 @@ if [ "$EUID" -ne 0 ]; then
 fi
 
 echo "- 🔄 [INFO] apt update"
+DEBIAN_FRONTEND=noninteractive
 apt-get update -y
 
 echo "- 📦 [INFO] Installing UI-related packages (Xorg, XFCE, XRDP, Browser, Polkit)"
@@ -43,7 +44,7 @@ apt-get install -y \
   mupdf || echo "⚠️ [WARN] Paketinstallation teilweise fehlgeschlagen"
   
 wget -O /tmp/google-chrome-stable_current_amd64.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-apt install /tmp/google-chrome-stable_current_amd64.deb  
+apt install -y /tmp/google-chrome-stable_current_amd64.deb  
 
 ###########################################################
 # XRDP auf Xorg umstellen (wichtig für ${USERNAME} 24.04)
@@ -287,7 +288,8 @@ Icon=web-browser
 EOF
 
 chmod +x ${HOME_DIR}/Desktop/Unterlagen.desktop
-gio set ${HOME_DIR}/Desktop/Unterlagen.desktop metadata::trusted true
+sudo -u "${USERNAME}" dbus-launch gio set "${HOME_DIR}/Desktop/Unterlagen.desktop" metadata::trusted true
+
 
 cat > ${HOME_DIR}/Desktop/jupyterlab.desktop <<'EOF'
 [Desktop Entry]
@@ -300,7 +302,7 @@ Categories=Development;Science;
 EOF
 
 chmod +x ${HOME_DIR}/Desktop/jupyterlab.desktop
-gio set ${HOME_DIR}/Desktop/jupyterlab.desktop metadata::trusted true
+sudo -u "${USERNAME}" dbus-launch gio set "${HOME_DIR}/Desktop/jupyterlab.desktop" metadata::trusted true
 
 cat > ${HOME_DIR}/Desktop/k8s-headlamp.desktop <<'EOF'
 [Desktop Entry]
@@ -313,7 +315,9 @@ Categories=Development;System;
 EOF
 
 chmod +x ${HOME_DIR}/Desktop/k8s-headlamp.desktop
-gio set ${HOME_DIR}/Desktop/k8s-headlamp.desktop metadata::trusted true
+sudo -u "${USERNAME}" dbus-launch gio set "${HOME_DIR}/Desktop/k8s-headlamp.desktop" metadata::trusted true
+
+chown -R "${USERNAME}:${USERNAME}" "${HOME_DIR}"
 
 echo ""
 echo "✅ [INFO] Linux UI Installation & Configuration Complete (XFCE + XRDP)"
