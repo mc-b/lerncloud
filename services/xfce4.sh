@@ -128,7 +128,7 @@ cat > "${HOME_DIR}/.config/autostart/xfwm4-zoom-fix.desktop" <<'EOF'
 Type=Application
 Name=XFWM4 Zoom Screen Sharing Fix
 Comment=Disable overlay unredirect and keep compositing enabled
-Exec=/bin/sh -c "xfconf-query -c xfwm4 -p /general/unredirect_overlays -n -t bool -s false && xfconf-query -c xfwm4 -p /general/use_compositing -n -t bool -s true"
+Exec=/bin/sh -c "xfconf-query -c xfwm4 -p /general/unredirect_overlays -n -t bool -s false && xfconf-query -c xfwm4 -p /general/use_compositing -s false"
 OnlyShowIn=XFCE;
 Terminal=false
 EOF
