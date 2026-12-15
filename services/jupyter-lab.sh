@@ -28,32 +28,6 @@ else
     pip install nbconvert
     pip install -U ipywidgets datasets pyarrow huggingface_hub fsspec transformers accelerate sentence-transformers sentencepiece peft pypdf requests tqdm numpy einops pyyaml
     python3 -m ipykernel install --user --name=ai --display-name "Python (ai)"
-
-    # Dokumenten- und Bildaufbereitung (Extract)
-    python3 -m venv ~/.extract
-    source ~/.extract/bin/activate
-    pip install ipykernel ipywidgets requests dotenv tqdm
-    pip install numpy pandas pyarrow matplotlib nbformat pyyaml
-    pip install docling pypdf pymupdf pillow opencv-python-headless pytesseract
-    pip install openai torch transformers accelerate
-    python3 -m ipykernel install --user --name=extract --display-name "Python (extract)"
-
-    # Embeddings und Vektordatenbank (RAG)
-    python3 -m venv ~/.rag
-    source ~/.rag/bin/activate
-    pip install ipykernel ipywidgets requests dotenv tqdm
-    pip install numpy pandas pyarrow nbformat pyyaml
-    pip install openai qdrant-client sentence-transformers fastembed
-    python3 -m ipykernel install --user --name=rag --display-name "Python (rag)"
-
-    # Trainingsdaten, Fine-Tuning und Evaluation (LoRA)
-    python3 -m venv ~/.lora
-    source ~/.lora/bin/activate
-    pip install ipykernel ipywidgets requests dotenv tqdm
-    pip install numpy pandas pyarrow nbformat pyyaml psutil
-    pip install openai qdrant-client sentence-transformers fastembed
-    pip install torch transformers accelerate peft datasets huggingface_hub safetensors sentencepiece
-    python3 -m ipykernel install --user --name=lora --display-name "Python (lora)"
 fi
 
 # Jupyter Lab as Service
