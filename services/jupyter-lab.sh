@@ -63,6 +63,7 @@ Description=Jupyter Lab
 
 [Service]
 Type=simple
+EnvironmentFile=-/etc/environment
 PIDFile=/run/jupyter.pid
 ExecStart=/home/ubuntu/.jupyter/bin/jupyter lab --ip=0.0.0.0 --port=18888 --no-browser --ServerApp.default_url=/lab --ServerApp.token=''
 User=ubuntu
