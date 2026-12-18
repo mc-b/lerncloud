@@ -19,7 +19,7 @@
 #   NVIDIA-Treiber:     Bereits auf dem Host installiert
 #   Container Toolkit:  Installation durch GPU Operator
 #   CDI / NRI:          Aktiviert
-#   GPU Time-Slicing:   8 logische GPU-Replikate pro physischer GPU
+#   GPU Time-Slicing:   12 logische GPU-Replikate pro physischer GPU
 #   Namespace:          gpu-operator
 #
 # Funktionen:
@@ -36,7 +36,7 @@
 set -Eeuo pipefail
 
 GPU_OPERATOR_VERSION="${GPU_OPERATOR_VERSION:-v26.7.2}"
-GPU_REPLICAS="${GPU_REPLICAS:-8}"
+GPU_REPLICAS="${GPU_REPLICAS:-12}"
 NAMESPACE="gpu-operator"
 RELEASE="gpu-operator"
 CONFIGMAP="time-slicing-config"
