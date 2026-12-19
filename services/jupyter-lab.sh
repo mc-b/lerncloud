@@ -9,7 +9,7 @@ sudo apt-get install -y --no-install-recommends python3-venv uuid python3-pip li
 # Installiert und aktiviert Juypter Lab
 
 python3 -m venv ~/.jupyter
-source .jupyter/bin/activate
+source ~/.jupyter/bin/activate
 pip install --upgrade pip
 pip install jupyterlab dotenv
 pip install openai
@@ -28,6 +28,77 @@ else
     pip install nbconvert
     pip install -U ipywidgets datasets pyarrow huggingface_hub fsspec transformers accelerate sentence-transformers sentencepiece peft pypdf requests tqdm numpy einops pyyaml
     python3 -m ipykernel install --user --name=ai --display-name "Python (ai)"
+fi
+
+# llmeng-Kernel nur installieren, wenn die LLM-URL angegeben ist.
+if [ -n "${LLM_URL:-}" ]; then
+    echo "- [INFO] Installiere llmeng-Kernel..."
+
+    (
+        set -e
+
+        sudo apt-get install -y --no-install-recommends git git-lfs curl rsync tesseract-ocr tesseract-ocr-deu tesseract-ocr-eng poppler-utils libgl1 libglib2.0-0
+
+        cd "$HOME"
+        if [ ! -d llmeng.gb10 ]; then
+            git clone https://github.com/mc-b/llmeng.gb10
+        fi
+        cd llmeng.gb10
+
+        # Konfiguration unabhängig vom optionalen ai-Kernel auslesen.
+        source "$HOME/.jupyter/bin/activate"
+        python -m pip install pyyaml
+
+        # Service-URLs für die lokale JupyterLab-Installation setzen.
+        python - "$LLM_URL" <<'PY'
+import sys
+from pathlib import Path
+import yaml
+
+path = Path("config/config.yaml")
+config = yaml.safe_load(path.read_text())
+config["global"]["llm"]["url"] = sys.argv[1]
+config["global"]["qdrant"]["url"] = "http://localhost:30033"
+config["global"]["openWebUIUrl"] = "http://localhost:30080"
+path.write_text(yaml.safe_dump(config, sort_keys=False, allow_unicode=True))
+PY
+
+        NS="${NS:-llmeng}"
+        DATA_ROOT="$(python config/instance.py "$NS" data-root)"
+        PROJECT_ROOT="$(python config/instance.py "$NS" project-root)"
+
+        # HostPath-Verzeichnisse gemäss llmeng README vorbereiten.
+        sudo install -d -o 1000 -g 1000 \
+            "${PROJECT_ROOT:?PROJECT_ROOT is missing}/" "${DATA_ROOT:?DATA_ROOT is missing}" \
+            "$DATA_ROOT"/{kb,kb-output,jupyterlab,vllm,open-webui} \
+            "$DATA_ROOT"/kb-output/{qdrant,qdrant/storage,lora,images} \
+            "$DATA_ROOT"/open-webui/{open-webui,open-webui/data,open-webui/cache}
+
+        sudo rsync -a --checksum --chown=1000:1000 \
+            --exclude='__pycache__/' \
+            --exclude='.ipynb_checkpoints/' \
+            notebooks lib config prompts \
+            "${PROJECT_ROOT}/"
+
+        sudo rsync -aR --checksum --chown=1000:1000 \
+            helm/llm/models \
+            "${PROJECT_ROOT}/"
+
+        # Vorhandene Projektverknüpfung beibehalten, nichts überschreiben.
+        if [ ! -e "$HOME/project" ] && [ ! -L "$HOME/project" ]; then
+            ln -s "$PROJECT_ROOT" "$HOME/project"
+        elif [ "$(realpath -m "$HOME/project")" != "$(realpath -m "$PROJECT_ROOT")" ]; then
+            echo "[FEHLER] $HOME/project existiert bereits und zeigt nicht auf $PROJECT_ROOT." >&2
+            exit 1
+        fi
+
+        bash "$PWD/helm/jupyterlab/files/install-kernel.sh" "$PWD/helm/jupyterlab/files/requirements.txt"
+    )
+    
+    # Qdrant und Open-WebUI
+    helm upgrade --install qdrant ./helm/qdrant -n "$NS" -f config/config.yaml --create-namespace  --set service.type=NodePort --wait
+    helm upgrade --install open-webui ./helm/open-webui -n "$NS" -f config/config.yaml --wait  --set service.type=NodePort --timeout 30m    
+    cd $HOME
 fi
 
 # Jupyter Lab as Service
@@ -77,7 +148,7 @@ get_appname() {
 
 APPNAME="$(get_appname)"
 
-mkdir -p .jupyter/labconfig
+mkdir -p "$HOME/.jupyter/labconfig"
 
 cat <<EOF | sudo -u ubuntu tee /home/ubuntu/.jupyter/labconfig/page_config.json
 {
