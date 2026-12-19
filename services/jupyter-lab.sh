@@ -96,7 +96,7 @@ PY
         
         # Qdrant und Open-WebUI
         helm upgrade --install qdrant ./helm/qdrant -n "$NS" -f config/config.yaml --create-namespace  --set service.type=NodePort --wait
-        helm upgrade --install open-webui ./helm/open-webui -n "$NS" -f config/config.yaml --wait  --set service.type=NodePort --timeout 30m          
+        helm upgrade --install open-webui ./helm/open-webui -n "$NS" -f config/config.yaml --set service.type=NodePort          
     )
     if [ "$?" -ne 0 ]; then
         echo "[WARN] llmeng-Installation fehlgeschlagen."
