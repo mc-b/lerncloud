@@ -93,12 +93,14 @@ PY
         fi
 
         bash "$PWD/helm/jupyterlab/files/install-kernel.sh" "$PWD/helm/jupyterlab/files/requirements.txt"
+        
+        # Qdrant und Open-WebUI
+        helm upgrade --install qdrant ./helm/qdrant -n "$NS" -f config/config.yaml --create-namespace  --set service.type=NodePort --wait
+        helm upgrade --install open-webui ./helm/open-webui -n "$NS" -f config/config.yaml --wait  --set service.type=NodePort --timeout 30m          
     )
-    
-    # Qdrant und Open-WebUI
-    helm upgrade --install qdrant ./helm/qdrant -n "$NS" -f config/config.yaml --create-namespace  --set service.type=NodePort --wait
-    helm upgrade --install open-webui ./helm/open-webui -n "$NS" -f config/config.yaml --wait  --set service.type=NodePort --timeout 30m    
-    cd $HOME
+    if [ "$?" -ne 0 ]; then
+        echo "[WARN] llmeng-Installation fehlgeschlagen."
+    fi    
 fi
 
 # Jupyter Lab as Service
