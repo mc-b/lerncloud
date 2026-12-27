@@ -66,11 +66,13 @@ PY
         NS="${NS:-llmeng}"
         DATA_ROOT="$(python config/instance.py "$NS" data-root)"
         PROJECT_ROOT="$(python config/instance.py "$NS" project-root)"
+        VLLM_ROOT=$(python3 config/instance.py vllm data-root)
 
         # HostPath-Verzeichnisse gemäss llmeng README vorbereiten.
+        sudo install -d -o 1000 -g 1000 "$VLLM_ROOT/runtime"        
         sudo install -d -o 1000 -g 1000 \
             "${PROJECT_ROOT:?PROJECT_ROOT is missing}/" "${DATA_ROOT:?DATA_ROOT is missing}" \
-            "$DATA_ROOT"/{kb,kb-output,jupyterlab,vllm,open-webui} \
+            "$DATA_ROOT"/{kb,kb-output,jupyterlab,runtime,open-webui} \
             "$DATA_ROOT"/kb-output/{qdrant,qdrant/storage,lora,images} \
             "$DATA_ROOT"/open-webui/{open-webui,open-webui/data,open-webui/cache}
 
