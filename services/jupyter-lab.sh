@@ -79,7 +79,7 @@ PY
         sudo rsync -a --checksum --chown=1000:1000 \
             --exclude='__pycache__/' \
             --exclude='.ipynb_checkpoints/' \
-            notebooks lib config prompts \
+            notebooks lib config prompts data \
             "${PROJECT_ROOT}/"
 
         sudo rsync -aR --checksum --chown=1000:1000 \
@@ -99,6 +99,18 @@ PY
         # Qdrant und Open-WebUI
         helm upgrade --install qdrant ./helm/qdrant -n "$NS" -f config/config.yaml --create-namespace  --set service.type=NodePort --wait
         helm upgrade --install open-webui ./helm/open-webui -n "$NS" -f config/config.yaml --set service.type=NodePort          
+
+        # Qdrant-Archiv über den lokalen NodePort importieren.
+        if [ -f "$PROJECT_ROOT/data/qdrant-kb.tgz" ]; then
+            echo "- [INFO] Importiere Qdrant-Archiv..."
+            (
+                cd "$PROJECT_ROOT/data"
+                "${LLMENG_KERNEL_DIR:-$HOME/.venvs/llmeng}/bin/python" -m lib.qdrant_archive import qdrant-kb.tgz
+            )
+        else
+            echo "- [INFO] Kein Qdrant-Archiv vorhanden: $PROJECT_ROOT/data/qdrant-kb.tgz"
+        fi
+        
     )
     if [ "$?" -ne 0 ]; then
         echo "[WARN] llmeng-Installation fehlgeschlagen."
