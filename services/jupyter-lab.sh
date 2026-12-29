@@ -27,7 +27,7 @@ else
     pip install openai openai-agents pydantic
     pip install nbconvert
     pip install -U ipywidgets datasets pyarrow huggingface_hub fsspec transformers accelerate sentence-transformers sentencepiece peft pypdf requests tqdm numpy einops pyyaml
-    python3 -m ipykernel install --user --name=ai --display-name "Python (ai)"
+    python3 -m ipykernel install --user --name=ai --display-name "python3 (ai)"
 fi
 
 # llmeng-Kernel nur installieren, wenn die LLM-URL angegeben ist.
@@ -47,10 +47,10 @@ if [ -n "${LLM_URL:-}" ]; then
 
         # Konfiguration unabhängig vom optionalen ai-Kernel auslesen.
         source "$HOME/.jupyter/bin/activate"
-        python -m pip install pyyaml
+        python3 -m pip install pyyaml
 
         # Service-URLs für die lokale JupyterLab-Installation setzen.
-        python - "$LLM_URL" <<'PY'
+        python3 - "$LLM_URL" <<'PY'
 import sys
 from pathlib import Path
 import yaml
@@ -64,8 +64,8 @@ path.write_text(yaml.safe_dump(config, sort_keys=False, allow_unicode=True))
 PY
 
         NS="${NS:-llmeng}"
-        DATA_ROOT="$(python config/instance.py "$NS" data-root)"
-        PROJECT_ROOT="$(python config/instance.py "$NS" project-root)"
+        DATA_ROOT="$(python3 config/instance.py "$NS" data-root)"
+        PROJECT_ROOT="$(python3 config/instance.py "$NS" project-root)"
         VLLM_ROOT=$(python3 config/instance.py vllm data-root)
 
         # HostPath-Verzeichnisse gemäss llmeng README vorbereiten.
@@ -104,8 +104,8 @@ PY
         if [ -f "$PROJECT_ROOT/data/qdrant-kb.tgz" ]; then
             echo "- [INFO] Importiere Qdrant-Archiv..."
             (
-                cd "$PROJECT_ROOT/data"
-                "${LLMENG_KERNEL_DIR:-$HOME/.venvs/llmeng}/bin/python" -m lib.qdrant_archive import qdrant-kb.tgz
+                cd "$PROJECT_ROOT"
+                "${LLMENG_KERNEL_DIR:-$HOME/.venvs/llmeng}/bin/python3" -m lib.qdrant_archive import data/qdrant-kb.tgz
             )
         else
             echo "- [INFO] Kein Qdrant-Archiv vorhanden: $PROJECT_ROOT/data/qdrant-kb.tgz"
