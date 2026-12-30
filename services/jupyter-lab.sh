@@ -41,7 +41,7 @@ if [ -n "${LLM_URL:-}" ]; then
 
         cd "$HOME"
         if [ ! -d llmeng.gb10 ]; then
-            git clone https://github.com/mc-b/llmeng.gb10 --branch v2
+            git clone https://github.com/mc-b/llmeng.gb10 --branch v3
         fi
         cd llmeng.gb10
 
@@ -74,31 +74,37 @@ PY
             "${PROJECT_ROOT:?PROJECT_ROOT is missing}/" "${DATA_ROOT:?DATA_ROOT is missing}" \
             "$DATA_ROOT"/{kb,kb-output,jupyterlab,runtime,open-webui} \
             "$DATA_ROOT"/kb-output/{qdrant,qdrant/storage,lora,images} \
-            "$DATA_ROOT"/open-webui/{open-webui,open-webui/data,open-webui/cache}
+            "$DATA_ROOT"/open-webui/{open-webui,open-webui/data,open-webui/cache} \
+            "$DATA_ROOT"/open-terminal/workspace
 
         sudo rsync -a --checksum --chown=1000:1000 \
             --exclude='__pycache__/' \
             --exclude='.ipynb_checkpoints/' \
-            notebooks lib config prompts data \
+            notebooks lib config prompts \
             "${PROJECT_ROOT}/"
+
+        if [ -d data ]; then
+            sudo rsync -a --checksum --chown=1000:1000 data "${PROJECT_ROOT}/"
+        fi
 
         sudo rsync -aR --checksum --chown=1000:1000 \
             helm/llm/models \
             "${PROJECT_ROOT}/"
 
-        # Vorhandene Projektverknüpfung beibehalten, nichts überschreiben.
-        if [ ! -e "$HOME/project" ] && [ ! -L "$HOME/project" ]; then
+        # Vorhandene Verknüpfungen beibehalten.
+        [ -e "$HOME/project" ] || [ -L "$HOME/project" ] || \
             ln -s "$PROJECT_ROOT" "$HOME/project"
-        elif [ "$(realpath -m "$HOME/project")" != "$(realpath -m "$PROJECT_ROOT")" ]; then
-            echo "[FEHLER] $HOME/project existiert bereits und zeigt nicht auf $PROJECT_ROOT." >&2
-            exit 1
-        fi
+
+        # Auch das native JupyterLab erreicht den gemeinsamen Workspace.
+        [ -e "$HOME/open-terminal" ] || [ -L "$HOME/open-terminal" ] || \
+            ln -s "$DATA_ROOT/open-terminal/workspace" "$HOME/open-terminal"
 
         bash "$PWD/helm/jupyterlab/files/install-kernel.sh" "$PWD/helm/jupyterlab/files/requirements.txt"
         
-        # Qdrant und Open-WebUI
+        # Qdrant, Open Terminal und Open WebUI (Secret vor WebUI bereitstellen).
         helm upgrade --install qdrant ./helm/qdrant -n "$NS" -f config/config.yaml --create-namespace  --set service.type=NodePort --wait
-        helm upgrade --install open-webui ./helm/open-webui -n "$NS" -f config/config.yaml --set service.type=NodePort          
+        helm upgrade --install open-terminal ./helm/open-terminal -n "$NS" -f config/config.yaml -f config/sources.yaml --wait --timeout 30m
+        helm upgrade --install open-webui ./helm/open-webui -n "$NS" -f config/config.yaml -f config/sources.yaml --set service.type=NodePort --wait --timeout 45m
 
         # Qdrant-Archiv über den lokalen NodePort importieren.
         if [ -f "$PROJECT_ROOT/data/qdrant-kb.tgz" ]; then
