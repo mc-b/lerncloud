@@ -30,6 +30,9 @@ else
     python3 -m ipykernel install --user --name=ai --display-name "python3 (ai)"
 fi
 
+# Public IP anhand Cloud Provider setzen, WireGuard ueberschreibt alle
+curl -fsSL https://raw.githubusercontent.com/mc-b/lerncloud/main/scripts/get-server-ip.sh | bash | tee ~/data/server-ip
+
 # llmeng-Kernel nur installieren, wenn die LLM-URL angegeben ist.
 if [ -n "${LLM_URL:-}" ]; then
     echo "- [INFO] Installiere llmeng-Kernel..."
@@ -101,6 +104,36 @@ PY
 
         bash "$PWD/helm/jupyterlab/files/install-kernel.sh" "$PWD/helm/jupyterlab/files/requirements.txt"
         
+        # Kubernetes-Konfiguration im Home-Verzeichnis von Open Terminal bereitstellen.
+        TERMINAL_KUBE_DIR="$DATA_ROOT/open-terminal/workspace/.kube"
+        if [ -f "$HOME/.kube/config" ]; then
+            sudo install -d -m 700 -o 1000 -g 1000 "$TERMINAL_KUBE_DIR"
+            sudo install -m 600 -o 1000 -g 1000 "$HOME/.kube/config" "$TERMINAL_KUBE_DIR/config"
+        elif sudo test -f /etc/rancher/k3s/k3s.yaml; then
+            SERVER_IP="$(tr -d '\r\n' < "$HOME/data/server-ip")"
+            if [ -z "$SERVER_IP" ]; then
+                echo "[FEHLER] $HOME/data/server-ip ist leer; k3s-Konfiguration kann nicht angepasst werden." >&2
+                exit 1
+            fi
+            sudo install -d -m 700 -o 1000 -g 1000 "$TERMINAL_KUBE_DIR"
+            (
+                umask 077
+                kube_tmp="$(mktemp)"
+                trap 'rm -f "$kube_tmp"' EXIT
+                sudo cat /etc/rancher/k3s/k3s.yaml > "$kube_tmp"
+                python3 - "$kube_tmp" "$SERVER_IP" <<'PYKUBE'
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+path.write_text(path.read_text().replace("127.0.0.1", sys.argv[2]))
+PYKUBE
+                sudo install -m 600 -o 1000 -g 1000 "$kube_tmp" "$TERMINAL_KUBE_DIR/config"
+            )
+        else
+            echo "[WARN] Keine Kubernetes-Konfiguration für Open Terminal gefunden." >&2
+        fi
+
         # Qdrant, Open Terminal und Open WebUI (Secret vor WebUI bereitstellen).
         helm upgrade --install qdrant ./helm/qdrant -n "$NS" -f config/config.yaml --create-namespace  --set service.type=NodePort --wait
         helm upgrade --install open-terminal ./helm/open-terminal -n "$NS" -f config/config.yaml -f config/sources.yaml --wait --timeout 30m
@@ -188,9 +221,6 @@ StrictHostKeyChecking no
 UserKnownHostsFile /dev/null
 LogLevel error
 EOF
-
-# Public IP anhand Cloud Provider setzen, WireGuard ueberschreibt alle
-curl -fsSL https://raw.githubusercontent.com/mc-b/lerncloud/main/scripts/get-server-ip.sh | bash | tee ~/data/server-ip
 
 # Eindeutige UUID pro Installation fuer IoT
 echo "UUID=\"$(uuid)\"" >~/data/uuid.py
