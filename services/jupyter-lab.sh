@@ -106,32 +106,26 @@ PY
         
         # Kubernetes-Konfiguration im Home-Verzeichnis von Open Terminal bereitstellen.
         TERMINAL_KUBE_DIR="$DATA_ROOT/open-terminal/workspace/.kube"
+        
         if [ -f "$HOME/.kube/config" ]; then
-            sudo install -d -m 700 -o 1000 -g 1000 "$TERMINAL_KUBE_DIR"
-            sudo install -m 600 -o 1000 -g 1000 "$HOME/.kube/config" "$TERMINAL_KUBE_DIR/config"
+            KUBE_SOURCE="$HOME/.kube/config"
         elif sudo test -f /etc/rancher/k3s/k3s.yaml; then
-            SERVER_IP="$(tr -d '\r\n' < "$HOME/data/server-ip")"
-            if [ -z "$SERVER_IP" ]; then
-                echo "[FEHLER] $HOME/data/server-ip ist leer; k3s-Konfiguration kann nicht angepasst werden." >&2
-                exit 1
-            fi
-            sudo install -d -m 700 -o 1000 -g 1000 "$TERMINAL_KUBE_DIR"
-            (
-                umask 077
-                kube_tmp="$(mktemp)"
-                trap 'rm -f "$kube_tmp"' EXIT
-                sudo cat /etc/rancher/k3s/k3s.yaml > "$kube_tmp"
-                python3 - "$kube_tmp" "$SERVER_IP" <<'PYKUBE'
-import sys
-from pathlib import Path
-
-path = Path(sys.argv[1])
-path.write_text(path.read_text().replace("127.0.0.1", sys.argv[2]))
-PYKUBE
-                sudo install -m 600 -o 1000 -g 1000 "$kube_tmp" "$TERMINAL_KUBE_DIR/config"
-            )
+            KUBE_SOURCE="/etc/rancher/k3s/k3s.yaml"
         else
+            KUBE_SOURCE=""
             echo "[WARN] Keine Kubernetes-Konfiguration für Open Terminal gefunden." >&2
+        fi
+        
+        if [ -n "$KUBE_SOURCE" ]; then
+            sudo install -d -m 700 -o 1000 -g 1000 "$TERMINAL_KUBE_DIR"
+            sudo install -m 600 -o 1000 -g 1000 "$KUBE_SOURCE" "$TERMINAL_KUBE_DIR/config"
+        
+            if [ -s "$HOME/data/server-ip" ]; then
+                SERVER_IP="$(tr -d '\r\n' < "$HOME/data/server-ip")"
+                sudo sed -i -e "s/127\.0\.0\.1/$SERVER_IP/g" "$TERMINAL_KUBE_DIR/config"
+            else
+                echo "[WARN] Keine Server-IP vorhanden; 127.0.0.1 bleibt unverändert." >&2
+            fi
         fi
 
         # Qdrant, Open Terminal und Open WebUI (Secret vor WebUI bereitstellen).
