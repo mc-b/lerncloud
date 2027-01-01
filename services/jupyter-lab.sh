@@ -44,7 +44,7 @@ if [ -n "${LLM_URL:-}" ]; then
 
         cd "$HOME"
         if [ ! -d llmeng.gb10 ]; then
-            git clone https://github.com/mc-b/llmeng.gb10 --branch v3
+            git clone https://github.com/mc-b/llmeng.gb10 --branch v4
         fi
         cd llmeng.gb10
 
